@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./woodcutter.gif" width="100%" alt="어서오시게!">
+  <img src="./yithian/woodcutter.gif" width="100%" alt="어서오시게!">
 </p>
 
 
