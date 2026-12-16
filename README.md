@@ -8,9 +8,9 @@
   <img src="./yithian/type/about-light.svg" alt="About Me" width="300">
 </picture>
 
-플레이어가 장비 하나를 바꾸면 화면에 표시되는 능력치와 서버에 저장된 정보는 어떻게 달라질까요? 저는 이렇게 **클라이언트와 서버, 데이터베이스 사이에서 게임 데이터가 흐르는 과정**에 관심이 있습니다.
-
-블루프린트로 만든 기능을 C++로 옮기고 두 환경을 연동합니다. 클라이언트와 서버 간 통신을 구현하고, 서버에서 데이터베이스에 게임 기록을 저장하고 조회합니다.
+- Blueprint로 구현한 기능을 C++로 이관하고, 두 환경을 연동할 수 있습니다.
+- 게임 클라이언트와 서버 간 통신을 구현하고, 데이터베이스와 연동하여 데이터를 관리할 수 있습니다.
+- 게임 내 데이터가 클라이언트, 서버, 데이터베이스 간에 전달되고 처리되는 과정에 관심이 있습니다.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./yithian/type/stack-dark.svg">
@@ -30,11 +30,8 @@
   <img src="./yithian/type/next-light.svg" alt="Next Steps" width="300">
 </picture>
 
-**Graphics**  
-정점(Vertex)이 화면에 표시되기까지의 렌더링 파이프라인과 더블 버퍼링(Double Buffering)의 동작 원리를 이해하고 싶습니다.
-
-**Game Engines**  
-Unity와 Godot에서도 같은 게임 시스템을 구현해 보고, Unreal Engine과 비교해 각 엔진이 객체와 동작을 어떻게 구성하는지 살펴보고 싶습니다.
+- **Graphics** — 정점(Vertex)이 화면에 표현되기까지의 렌더링 파이프라인과 더블 버퍼링(Double Buffering)의 동작 원리를 이해하고자 합니다.
+- **Game Engines** — Unity와 Godot Engine으로 개발 경험을 확장하고, 엔진별 아키텍처와 게임 시스템 구현 방식의 차이를 이해하고자 합니다.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./yithian/type/blog-dark.svg">
