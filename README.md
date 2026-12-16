@@ -9,3 +9,16 @@
 | **네트워크** | <img height="25" alt="WinSock2" src="https://img.shields.io/badge/WinSock2-205775?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTEgNEwxMSAzVjExSDFaTTEzIDNMMjMgMVYxMUgxM1pNMSAxM0gxMVYyMUwxIDIwWk0xMyAxM0gyM1YyM0wxMyAyMVoiLz48L3N2Zz4%3D"> <img height="25" alt="TCP/IP" src="https://img.shields.io/badge/TCP%2FIP-14645F?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTggMUgxNlY4SDEzVjExSDIxVjE2SDI0VjIzSDE2VjE2SDE5VjEzSDVWMTZIOFYyM0gwVjE2SDNWMTFIMTFWOEg4WiIvPjwvc3ZnPg%3D%3D"> <img height="25" alt="FlatBuffers" src="https://img.shields.io/badge/FlatBuffers-844920?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTAgN0wxMiAxTDI0IDdMMTIgMTNaTTAgMTJMMyAxMC41TDEyIDE1TDIxIDEwLjVMMjQgMTJMMTIgMThaTTAgMTdMMyAxNS41TDEyIDIwTDIxIDE1LjVMMjQgMTdMMTIgMjNaIi8%2BPC9zdmc%2B"> |
 | **서버와 데이터** | <img height="25" alt=".NET" src="https://img.shields.io/badge/.NET-55399E?style=flat-square&amp;logo=dotnet&amp;logoColor=white"> <img height="25" alt="SQLite" src="https://img.shields.io/badge/SQLite-225477?style=flat-square&amp;logo=sqlite&amp;logoColor=white"> |
 | **클라이언트** | <img height="25" alt="SDL" src="https://img.shields.io/badge/SDL-38604D?style=flat-square&amp;logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTEgM0gyM1YxOEgxNFYyMEgxOVYyMkg1VjIwSDEwVjE4SDFaTTQgNlYxNUgyMFY2WiIvPjwvc3ZnPg%3D%3D"> |
+
+## About Me
+
+Unreal Engine을 기반으로 C++과 Blueprint를 활용하여 게임을 개발합니다.
+
+- Blueprint로 구현한 기능을 C++로 이관하고, 두 환경을 연동할 수 있습니다.
+- 게임 클라이언트와 서버 간 통신을 구현하고, 데이터베이스와 연동하여 데이터를 관리할 수 있습니다.
+- 게임 내 데이터가 클라이언트, 서버, 데이터베이스 간에 전달되고 처리되는 과정에 관심이 있습니다.
+
+## Next Steps
+
+- **Graphics** — 정점(Vertex)이 화면에 표현되기까지의 렌더링 파이프라인과 더블 버퍼링(Double Buffering)의 동작 원리를 이해하고자 합니다.
+- **Game Engines** — Unity와 Godot Engine으로 개발 경험을 확장하고, 엔진별 아키텍처와 게임 시스템 구현 방식의 차이를 이해하고자 합니다.
