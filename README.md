@@ -2,7 +2,11 @@
   <img src="./yithian/shop.gif" width="100%" alt="Yithian01의 잡화점 · 밝게 웃는 갈색 머리 상인과 잠든 고양이, 흔들리는 등불과 빛나는 수정">
 </p>
 
+<h2 align="center">안녕하세요, 게임 개발자 Yithian01입니다.</h2>
 
+<p align="center">
+  Unreal Engine에서 C++과 블루프린트로 게임을 만듭니다.
+</p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./yithian/type/about-dark.svg">
