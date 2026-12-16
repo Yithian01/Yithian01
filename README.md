@@ -1,16 +1,39 @@
-<a href="https://github.com/Yithian01?tab=repositories"><img src="./embers.gif" width="100%" alt="Yithian01 · Game Server Developer — 모닥불 옆에서 쉬는 기사. 클릭하면 저장소 목록이 열립니다."></a>
+[![ASHFALL — 야만전사로 잿불 야영지에서 출발하기](./ashfall.gif)](https://yithian01.github.io/Yithian01/)
+
+<p align="center">
+  <a href="https://yithian01.github.io/Yithian01/"><b>◆ ASHFALL 플레이</b></a>
+  &nbsp; · &nbsp;
+  <a href="./docs/index.html">게임 소스</a>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/Yithian01?tab=repositories">개발 저장소</a>
+</p>
+
+**잿불 야영지에서 눈을 떴다.** 가진 건 무딘 돌도끼와 물약 세 병. 숲에서 늑대를 사냥하고 서리 능선에서 장비를 모아, 불탄 황무지의 재의 군주에게 도전하세요.
+
+<details>
+<summary><b>조작법과 첫 사냥 가이드</b></summary>
+
+| 행동 | 조작 |
+|---|---|
+| 이동과 달리기 | 바닥 클릭 또는 WASD · Shift |
+| 추적과 공격 | 적 클릭 · 제자리 공격은 우클릭 또는 Space |
+| 회오리 베기와 물약 | Q · 1 |
+| 인벤토리와 장비 | I · C |
+| 스킬 트리와 세계 지도 | K · M |
+| 상점과 모닥불 | 시설 클릭 또는 가까이에서 E |
+| 도움말과 닫기 | H · Esc |
+
+처음 받은 1점으로 **완력**을 배우면 다음 레벨에 **회오리 베기**를 열 수 있습니다. 전리품은 가까이 가면 자동으로 줍습니다. 야영지 오른쪽 상인에게 재료를 팔고 가방에서 새 장비를 착용하세요.
+
+게임 진행 상황은 현재 브라우저에 저장됩니다.
+
+</details>
 
 <p align="center">
   <b>한 명이 움직이면, 다른 플레이어의 화면에도 그 움직임이 보이도록.</b><br>
   C++과 WinSock으로 멀티플레이 게임 서버를 만들고 있습니다.
 </p>
-
-<p align="center">
-  <a href="https://github.com/Yithian01?tab=repositories"><b>◆ &nbsp;저장소 둘러보기</b></a>
-  &nbsp; · &nbsp;
-  <a href="https://github.com/Yithian01?tab=repositories&amp;language=c%2B%2B">C++ 프로젝트</a>
-</p>
-
+ 
 ## Ⅰ　여정의 기록
 
 **첫 번째 불씨　·　TCP 채팅**  

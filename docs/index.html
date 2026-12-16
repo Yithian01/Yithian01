@@ -1,0 +1,163 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>ASHFALL · Yithian01</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation}body{margin:0;background:#0c1016;color:#eee1c8;font:14px/1.55 system-ui,sans-serif;user-select:none;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}button,a{background:linear-gradient(#302a24,#191919);border:1px solid #816444;color:#f4ddb3;padding:8px 13px;font:inherit;cursor:pointer;text-decoration:none;border-radius:3px}button:hover,a:hover,.active{border-color:#edba6c;background:#54371f}button:disabled{opacity:.45;cursor:default}b,strong,h2{color:#ffce84}small{color:#beb4a5}h2{margin:0;font-size:20px}p{margin:9px 0}.hud{position:fixed;pointer-events:none}.hud button{pointer-events:auto}.box,#panel{background:linear-gradient(120deg,#151b20f5,#0e0e12f5);border:1px solid #886842;box-shadow:0 3px 18px #0008,inset 0 0 0 3px #121111;padding:12px}.box{left:16px;top:16px;width:218px}#quest{top:16px;right:16px;text-align:right;text-shadow:0 2px 3px #000;background:#0b1016cd;border-right:2px solid #c48e4b;padding:10px 14px}#zone{left:50%;transform:translateX(-50%);top:18px;text-shadow:0 2px 3px black;font:bold 20px serif;letter-spacing:3px;text-align:center}#toast,#hint{left:50%;transform:translateX(-50%);background:#090b10dc;color:#ffd590;padding:6px 14px;text-align:center;white-space:nowrap}#toast{top:26%}#hint{bottom:112px}#toast:empty,#hint:empty{display:none}#bar{bottom:19px;left:50%;transform:translateX(-50%);display:flex;gap:4px;white-space:nowrap;padding:6px;background:#0d1015db;border:1px solid #675237}#bar button{min-width:61px;padding:6px 10px}kbd{display:block;color:#dcaa69;font: bold 13px monospace}#panel{position:fixed;inset:0;margin:auto;width:min(535px,95vw);height:fit-content;max-height:88dvh;overflow:auto;padding:21px;box-shadow:0 0 0 200vmax #030609a6,0 14px 80px black}#panel:empty{display:none}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #514537;padding:9px 0}.row>span{flex:1}.row button{padding:6px 10px}.meter{height:9px;margin:5px 0;background:#323138;border:1px solid #000}.meter div{height:100%}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid button{display:block;width:100%;margin:5px 0}#map{position:relative;height:250px;background:linear-gradient(#526b83 0 33%,#264639 34% 66%,#632e26 67%);border:1px solid #967147}#map span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;text-shadow:1px 2px 2px black}#pad{display:none}
+@media(max-width:760px),(pointer:coarse){body{font-size:12px}.box{top:5px;left:5px;width:150px;padding:7px}#zone{display:none}#quest{top:5px;right:5px;padding:5px;max-width:49vw}#bar{bottom:5px;width:98%;padding:3px;gap:2px}#bar button{min-width:0;flex:1;padding:6px 0}#pad{display:flex;right:8px;bottom:72px;gap:5px}#pad button{border-radius:50%;padding:13px}#hint{bottom:130px}#toast{top:31%}#panel{padding:12px}}
+</style>
+<canvas id="world"></canvas><div class="hud box" id="status"></div><div class="hud" id="zone"></div><div class="hud" id="quest"></div><div class="hud" id="toast"></div><div class="hud" id="hint"></div><div class="hud" id="bar"></div><div class="hud" id="pad"><button onclick="interact()">대화</button><button onclick="attack()">공격</button></div><section id="panel"></section>
+<script>
+const $=id=>document.getElementById(id),c=$('world'),g=c.getContext('2d'),R=Math.random,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clip=(v,l,h)=>Math.max(l,Math.min(h,v)),key='ashfall-y01-v1';
+let W,H,zoom=1,clock=0,menu='',keys={},goal=null,target=null,msg=0,hit=0,swing=0,cd=0,skillCD=0,ring=0,fx=[],mobs=[],loot=[],lastSave=0,storeOK=true;
+function resize(){let scale=Math.min(innerWidth/340,Math.max(1.65,innerWidth/610))*zoom;W=c.width=Math.round(innerWidth/scale);H=c.height=Math.round(innerHeight/scale);g.imageSmoothingEnabled=false}
+onresize=resize;resize();
+const items=[
+['무딘 돌도끼','무기',3,12],['늑대 가죽옷','갑옷',3,24],['잿빛 뿔투구','투구',2,20],['붉은 철도끼','무기',8,48],['서리 사슬갑옷','갑옷',6,65],['별철 왕관','투구',5,60],['화산의 송곳니','무기',15,120],['불씨의 심장','부적',40,95],['회복 물약','소모품',55,8],['황혼의 파쇄자','무기',24,240],['늑대 가죽','재료',0,10],['빙정','재료',0,18],['타오르는 광석','재료',0,26]];
+const fresh=()=>({x:0,y:0,hp:100,lv:1,xp:0,gold:30,bag:[8,8,8],eq:{무기:0,갑옷:null,투구:null,부적:null},sp:1,s:[0,0,0,0,0,0],kills:0,boss:false});
+let p=fresh();try{p=JSON.parse(localStorage.getItem(key))||p}catch{storeOK=false}
+function save(){try{localStorage.setItem(key,JSON.stringify(p))}catch{storeOK=false}}
+onpagehide=save;
+let stat=k=>items[p.eq[k]]?.[2]||0,maxHP=()=>100+(p.lv-1)*12+stat('부적')+p.s[3]*15,atk=()=>9+stat('무기')+p.lv*2+4*p.s[0],def=()=>stat('갑옷')+stat('투구')+2*p.s[4],need=()=>p.lv*35+15,zone=y=>y<-12?1:y>12?2:0,zones=['잿빛 수림','서리 능선','불탄 황무지'],sites=[{x:-3,y:-3,n:'휴식',m:'camp'},{x:3,y:0,n:'상인',m:'shop'},{x:-3,y:0,n:'기록관',m:'log'}],boss={x:0,y:24};
+function say(s){$('toast').textContent=s;msg=2.1}
+function nearby(){return sites.find(a=>dist(a,p)<2.2)}
+function interact(){let a=nearby();if(!a)return say('야영지의 시설에 더 가까이 가세요');if(a.m==='camp'){p.hp=maxHP();say('모닥불에서 체력을 회복했습니다');save()}else openMenu(a.m)}
+function float(a,t,col='#ffe0a0'){fx.push({x:a.x,y:a.y,t,col,l:.7})}
+function spawn(z,b=false){
+let x,y;do{x=R()*50-25;y=(R()-.5)*(z?14:22)+(z===1?-21:z===2?21:0)}while(Math.hypot(x,y)<7||Math.hypot(x-p.x,y-p.y)<4);
+let hp=b?510:[34,70,108][z];mobs.push({x:b?0:x,y:b?24:y,z,b,hp,max:hp,n:b?'재의 군주':['그림자 늑대','빙하 망령','용암 마귀'][z],cd:0,flash:0,f:1})}
+for(let z=0;z<3;z++)for(let j=0;j<26;j++)spawn(z);
+if(!p.boss)spawn(2,true);
+function getLoot(a){let i=a.i;p.bag.push(i);loot.splice(loot.indexOf(a),1);say(items[i][0]+' 획득');save()}
+function damage(a,d){
+a.hp-=d;a.flash=.14;float(a,d);if(a.hp>0)return;
+if(target===a)target=null;
+let z=a.z,gold=a.b?150:5+4*z+Math.floor(R()*5);
+p.gold+=gold;p.xp+=a.b?180:[18,32,45][z];p.kills++;
+let pool=[[1,2,3],[3,4,5,7],[4,5,6,7]][z],i=a.b?9:R()<.36?pool[Math.floor(R()*pool.length)]:R()<.32?8:10+z;
+loot.push({x:a.x,y:a.y,i});if(loot.length>55)loot.shift();
+a.dead=18;if(a.b)p.boss=true;
+say(a.b?'재의 군주 처치 · 황혼의 파쇄자 드롭':'+'+gold+' G · '+items[i][0]+' 드롭');
+while(p.xp>=need()){p.xp-=need();p.lv++;p.sp++;p.hp=maxHP();say('레벨 '+p.lv+' · 스킬 포인트 +1')}
+save()}
+const nearest=()=>mobs.filter(a=>!a.dead).sort((a,b)=>dist(p,a)-dist(p,b))[0];
+let face=1,walking=false;
+function attack(special=false){if(menu)return;if(special){if(!p.s[1])return say('K에서 회오리 베기를 배우세요');if(skillCD>0)return;skillCD=5-p.s[1]*.6;ring=.38;for(let a of mobs)if(!a.dead&&dist(a,p)<3.5)damage(a,Math.floor(atk()*(1.55+.3*p.s[1])));return}
+if(cd>0)return;let a=target?.hp>0?target:nearest();cd=.43;swing=.22;
+if(a&&dist(a,p)<2.1){face=a.x-a.y>p.x-p.y?1:-1;damage(a,atk()+Math.floor(R()*4));if(p.s[2])p.hp=Math.min(maxHP(),p.hp+p.s[2]*2)}}
+function potion(){if(menu&&menu!=='bag')return;let i=p.bag.indexOf(8);if(i<0)return say('물약이 없습니다');if(p.hp>=maxHP())return say('체력이 가득 찼습니다');p.bag.splice(i,1);p.hp=Math.min(maxHP(),p.hp+55);save();if(menu)render()}
+function move(a,x,y,v){let l=Math.hypot(x,y);if(l<.001)return;a.x=clip(a.x+x/l*Math.min(l,v),-28,28);a.y=clip(a.y+y/l*Math.min(l,v),-28,28)}
+function step(dt){
+clock+=dt;if((msg-=dt)<=0)$('toast').textContent='';if(menu)return;
+cd-=dt;skillCD-=dt;hit-=dt;swing-=dt;ring-=dt;
+let dx=+!!keys.d-!!keys.a,dy=+!!keys.s-!!keys.w,v=dt*(keys.shift?6:4),old={x:p.x,y:p.y};
+if(dx||dy){goal=target=null;move(p,dx+dy,dy-dx,v)}
+else if(target&&target.hp>0){if(dist(p,target)>1.75)move(p,target.x-p.x,target.y-p.y,v);else attack()}
+else if(goal){move(p,goal.x-p.x,goal.y-p.y,v);if(dist(p,goal)<.1){let m=goal.m;goal=null;if(m)interact()}}
+walking=dist(old,p)>.001;if(walking)face=p.x-p.y>old.x-old.y?1:-1;
+if(keys[' ']||keys.mouse)attack();
+for(let a of mobs){
+if(a.dead){if(!a.b&&(a.dead-=dt)<=0){mobs.splice(mobs.indexOf(a),1);spawn(a.z)}continue}
+a.cd-=dt;a.flash-=dt;let d=dist(a,p);a.walk=false;
+if(d<(a.b?7:5.5)&&Math.hypot(p.x,p.y)>4.6){
+if(d>1.22){a.walk=true;a.f=(p.x-p.y>a.x-a.y)?1:-1;move(a,p.x-a.x,p.y-a.y,dt*(a.b?1.85:1.55))}
+else if(a.cd<=0){a.cd=1.18;let n=Math.max(2,(a.b?31:[8,15,21][a.z])-def());p.hp-=n;hit=.18;float(p,'−'+n,'#ff8166');
+if(p.hp<=0){p.x=p.y=0;p.hp=maxHP();goal=target=null;keys={};say('야영지에서 부활했습니다');save();break}}}}
+for(let a of [...loot])if(dist(p,a)<1.82)getLoot(a);
+if(Math.hypot(p.x,p.y)<4&&p.s[5])p.hp=Math.min(maxHP(),p.hp+dt*p.s[5]*4);
+fx=fx.filter(a=>(a.l-=dt)>0);if(clock-lastSave>3){save();lastSave=clock}}
+const tabs={'i':'가방','c':'장비','k':'스킬','m':'지도','h':'도움말'},names={i:'bag',c:'gear',k:'skills',m:'map',h:'help'};
+$('bar').innerHTML='<button onclick="potion()"><kbd>1</kbd>물약</button><button onclick="attack(true)"><kbd>Q</kbd><span id="q">회오리</span></button>'+Object.keys(tabs).map(k=>'<button onclick="openMenu(\''+names[k]+'\')"><kbd>'+k.toUpperCase()+'</kbd>'+tabs[k]+'</button>').join('');
+function openMenu(m){menu=menu===m?'':m;keys={};goal=target=null;render()}
+function closeUI(){menu='';render()}
+function equip(j){let i=p.bag[j],s=items[i][1];if(i===8)return potion();if(!(s in p.eq))return;p.bag.splice(j,1);if(p.eq[s]!=null)p.bag.push(p.eq[s]);p.eq[s]=i;refresh()}
+function off(s){if(p.eq[s]!=null)p.bag.push(p.eq[s]);p.eq[s]=null;refresh()}
+function refresh(){p.hp=Math.min(maxHP(),p.hp);save();render()}
+function buy(i){let n=items[i][3];if(p.gold>=n){p.gold-=n;p.bag.push(i);refresh()}}
+function sell(j){let i=p.bag[j];p.gold+=items[i][3]/2|0;p.bag.splice(j,1);refresh()}
+const skills=[['완력','공격력 +4'],['회오리 베기','Q 범위 공격 · 재사용 시간 단축'],['흡혈','기본 공격 적중 시 체력 +2'],['활력','최대 체력 +15'],['강철 피부','방어력 +2'],['안식','야영지에서 초당 체력 +4']];
+function can(i){return p.sp>0&&p.s[i]<3&&(!(i%3)||p.s[i-1]>0)}
+function learn(i){if(can(i)){p.s[i]++;p.sp--;refresh()}}
+const btn=(s,f,d=false)=>'<button '+(d?'disabled':'')+' onclick="'+f+'">'+s+'</button>',row=(s,b)=>'<div class="row"><span>'+s+'</span>'+b+'</div>',desc=i=>{let [n,s,v]=items[i];return '<strong>'+n+'</strong> <small>'+s+(v?' · '+(s==='무기'?'공격':s==='부적'?'최대 체력':i===8?'회복':'방어')+' +'+v:'')+'</small>'};
+function bag(shop){return [...new Set(p.bag)].map(i=>{let j=p.bag.indexOf(i);return row(desc(i)+' ×'+p.bag.filter(n=>n===i).length,shop?btn('판매 '+(items[i][3]/2|0)+' G','sell('+j+')'):i===8?btn('사용','potion()',p.hp>=maxHP()):items[i][1]==='재료'?'<small>판매용</small>':btn('장착','equip('+j+')'))}).join('')||'<p>가방이 비었습니다.</p>'}
+function render(){
+let el=$('panel');if(!menu){el.innerHTML='';return}
+let title={bag:'인벤토리',gear:'장비창',shop:'야영지 상점',skills:'스킬 트리',map:'세계 지도',log:'기록관',help:'여행 안내'}[menu],html=row('<h2>'+title+'</h2>','<b>'+p.gold+' G</b>'+btn('닫기 ×','closeUI()'));
+if(menu==='bag')html+=bag(false)+btn('장비창','openMenu(&quot;gear&quot;)');
+if(menu==='gear')html+='<p>공격 '+atk()+'　방어 '+def()+'　최대 체력 '+maxHP()+'</p>'+Object.entries(p.eq).map(([s,i])=>row(i==null?s+' · 비어 있음':desc(i),i==null?'':btn('해제','off(&quot;'+s+'&quot;)'))).join('')+btn('가방 열기','openMenu(&quot;bag&quot;)');
+if(menu==='shop')html+='<p>구매한 장비는 가방에서 장착하세요.</p>'+[8,1,2,3,4,5,6,7].map(i=>row(desc(i),btn(items[i][3]+' G 구매','buy('+i+')',p.gold<items[i][3]))).join('')+'<h3>판매 · 가방</h3>'+bag(true);
+if(menu==='skills')html+='<p>남은 포인트 <b>'+p.sp+'</b> · 레벨마다 1점 획득. 위에서부터 배울 수 있습니다.</p><div class="grid">'+[0,3].map(j=>'<div><b>'+(j?'수호':'광전사')+'</b>'+[j,j+1,j+2].map(i=>btn(skills[i][0]+' '+p.s[i]+'/3<br><small>'+skills[i][1]+'</small>','learn('+i+')',!can(i))).join('<center>↓</center>')+'</div>').join('')+'</div>';
+if(menu==='map'){let mark=(a,s)=>'<span style="left:'+(50+a.x*1.65)+'%;top:'+(50+a.y*1.65)+'%">'+s+'</span>';html+='<p>목적지를 누르면 자동 이동합니다. 이동 중에도 공격받을 수 있습니다.</p><div id="map" onclick="travel(event)">'+zones.map((n,i)=>mark({x:-17,y:[0,-20,20][i]},n)).join('')+mark({x:0,y:-4},'♨ 야영지')+mark(boss,p.boss?'정복 완료':'☠ 재의 군주')+mark(p,'<b>◆</b>')+'</div><p>◆ 내 위치 · 지도 위쪽은 화면의 오른쪽 위 방향입니다.</p>'+btn('야영지로 걸어가기','go(0,0)')}
+if(menu==='log')html+='<h3>Yithian01 · 게임 서버 개발</h3><p>WinSock과 FlatBuffers로 채팅을 구현하고, 여러 플레이어의 움직임을 SDL 클라이언트에 동기화하는 작업을 하고 있습니다.</p><p>다음 과제는 .NET 로그인 서버와 TCP 게임 세션 연결입니다.</p><br><a target="_blank" rel="noopener" href="https://github.com/Yithian01?tab=repositories">저장소 보기 ↗</a><br><br><details><summary>낡은 가방을 열기</summary>진진의 비상식량 🍖🍖</details>';
+if(menu==='help')html+='<p>숲에서 늑대를 사냥하고 장비를 모아 황무지의 재의 군주를 처치하세요.</p><p>WASD 이동 · Shift 달리기 · 바닥 클릭 이동 · 휠 확대</p><p>적 클릭 시 추적 및 자동 공격 · 우클릭 또는 Space 기본 공격 · Q 회오리 · 1 물약</p><p>전리품은 가까이 가면 줍습니다. 야영지에서 상인과 모닥불을 클릭하거나 근처에서 E를 누르세요.</p><p>I 가방 · C 장비 · K 스킬 · M 지도 · Esc 닫기</p><p>현재 브라우저에 성장과 장비가 자동 저장됩니다. 새로 열면 일반 몬스터가 다시 등장합니다.</p>'+btn('야영지로 귀환','recall()');
+el.innerHTML=html}
+function travel(e){let r=$('map').getBoundingClientRect();go(((e.clientX-r.left)/r.width*100-50)/1.65,((e.clientY-r.top)/r.height*100-50)/1.65)}
+function go(x,y){closeUI();goal={x:clip(x,-28,28),y:clip(y,-28,28)}}
+function recall(){p.x=p.y=0;save();closeUI()}
+onkeydown=e=>{let k=e.key.toLowerCase();if(k===' ')e.preventDefault();if(e.repeat)return;if(k==='escape')return closeUI();if(names[k])return openMenu(names[k]);if(menu)return;keys[k]=true;if(k==='e')interact();if(k==='1')potion();if(k==='q')attack(true);if(k===' ')attack()};
+onkeyup=e=>keys[e.key.toLowerCase()]=false;onblur=()=>keys={};
+let X=0,Y=0;function pos(a){return [Math.round(X+(a.x-a.y)*16),Math.round(Y+(a.x+a.y)*8)]}
+c.oncontextmenu=e=>e.preventDefault();c.onwheel=e=>{zoom=clip(zoom-Math.sign(e.deltaY)*.1,.8,1.6);resize()};
+c.onpointerdown=e=>{if(menu)return;if(e.button===2){keys.mouse=true;attack();return}
+let u=e.clientX*W/innerWidth,v=e.clientY*H/innerHeight,near=a=>{let [x,y]=pos(a);return Math.hypot(u-x,(v-y+11)*.86)};
+target=mobs.filter(a=>!a.dead&&near(a)<(a.b?30:16)).sort((a,b)=>near(a)-near(b))[0];goal=null;if(target)return;
+goal=sites.find(a=>near(a)<17)||{x:clip((u-X)/32+(v-Y)/16,-28,28),y:clip((v-Y)/16-(u-X)/32,-28,28)}};
+onpointerup=()=>keys.mouse=false;
+function rect(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}
+function oval(x,y,w,h,col){g.fillStyle=col;g.beginPath();g.ellipse(x,y,w,h,0,0,7);g.fill()}
+function glow(x,y,r,col){let a=g.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,col);a.addColorStop(1,'transparent');rect(x-r,y-r,r*2,r*2,a)}
+function label(x,y,t,col='#ffdaa0'){g.font='bold 9px sans-serif';g.textAlign='center';g.lineWidth=2.5;g.strokeStyle='#0c1016';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)}
+function hash(x,y){let a=Math.sin(x*761.4+y*31.19)*43758.55;return a-Math.floor(a)}
+let tiles=[],props=[];
+for(let x=-28;x<=28;x++)for(let y=-28;y<=28;y++){
+let r=hash(x,y),a={x,y,r,z:zone(y)},d=Math.hypot(x,y);a.path=d<4.5||Math.abs(x-Math.sin(y*.34)*1.6)<1.35||Math.abs(y)<1.2;
+tiles.push(a);if(!a.path&&(r<.24||Math.abs(x)===28||Math.abs(y)===28))props.push({...a,type:r<.145?'tree':'rock'})}
+let palette=[['#24383a','#293e3d','#213639','#304342'],['#678091','#718b99','#8197a2','#60798c'],['#412e31','#493538','#372931','#503b3b'],['#584a40','#605044','#4b433e','#50463e']];
+function ground(a,x,y){let z=a.path?3:a.z,pal=palette[z],r=a.r;
+g.beginPath();g.moveTo(x-17,y);g.lineTo(x,y-9);g.lineTo(x+17,y);g.lineTo(x,y+9);g.closePath();g.fillStyle=pal[Math.floor(r*4)];g.fill();
+for(let j=0;j<6;j++){let u=((r*1157+j*13.3)%19|0)-9,v=(r*371*j%7|0)-3;rect(x+u,y+v,2+j%3,1,j%2?'#ffffff12':'#00000030')}
+if(z===0&&r>.72)for(let j=0;j<5;j++)rect(x+j*2,y-j%3,1,2+j%3,j%2?'#698060':'#425f4d');
+if(z===2&&r>.85){rect(x-6,y,7,1,'#d45127');rect(x,y+1,5,1,'#ff902d');glow(x,y,10,'#ff480060')}}
+function tree(a){let h=28+(a.r*110|0),snow=a.z===1;g.scale(1,0.8+a.r*2.8);rect(-2,-32,5,32,'#251f22');rect(-1,-12,1,11,'#694333');
+for(let i=0;i<4;i++){let w=12-i*2,v=-8-i*7;for(let j=0;j<w;j++){let l=w-j;rect(-l,v-j*2,l*2,3,a.z===2?'#241e27':'#101f29');rect(-l,v-j*2,l,2,a.z===2?'#42262a':snow?'#879eaa':'#203f40');if(j%3===0)rect(-l,v-j*2,Math.max(1,l-3),1,snow?'#c1d6d8':a.z===2?'#70392d':'#396055')}}}
+function rock(x,y){rect(x-7,y-5,14,6,'#1b222b');rect(x-5,y-8,10,7,'#424951');rect(x-4,y-8,8,2,'#747675');rect(x+2,y-6,4,6,'#29303c')}
+function fire(){glow(0,-8,64,'#ff84129c');for(let i=0;i<9;i++){let a=i*7;rect(Math.cos(a)*10-3,Math.sin(a)*5-2,6,4,'#25252a');rect(Math.cos(a)*10-3,Math.sin(a)*5-3,5,2,'#9e7652')}
+for(let j=0;j<18;j++){let u=(clock*1.2+j*.37)%1;rect(Math.sin(j*67+u*4)*(1-u)*9-2,-4-u*17,4,6,u>.55?'#ee4713':'#ffa817');rect(Math.sin(j*5+u)*9,-12-u*20,1,1,'#ffcf55')}rect(-3,-10,6,9,'#fffaa0')}
+function human(a){
+let hero=a===p,npc=!hero,step=(hero?walking:a.walk)?Math.round(Math.sin(clock*14)*2):0;
+g.scale(hero?face:1,1);
+let skin='#d59162',fur=hero?(p.eq.갑옷===4?'#8099b4':'#947356'):a.m==='shop'?'#d99e39':'#4c91a9';
+for(let i of [-1,1]){rect(i*4-2,-8+i*step,5,9,'#17141a');rect(i*4-1,-6+i*step,3,4,'#78543a')}
+g.translate(0,-Math.abs(step));rect(-7,-21,14,16,'#21191c');rect(-6,-20,12,11,hero&&p.eq.갑옷==null?skin:fur);
+rect(-4,-15,9,2,'#6c4130');rect(-7,-10,14,3,'#4a2922');rect(-1,-10,3,3,'#fbc361');rect(-5,-8,4,7,'#a51f1e');rect(-4,-7,1,5,'#ed5634');
+for(let j of [-1,1]){rect(j*8-3,-20,6,11,'#281b1c');rect(j*8-2,-18,4,8,skin);rect(j*8-2,-14,5,3,'#533b31');rect(j*8-3,-22,6,6,fur);rect(j*8-3,-22,5,2,'#e0bd8c');rect(j*8-4,-21,2,4,'#634938')}
+rect(-5,-30,11,12,'#151620');rect(-3,-27,8,6,skin);rect(0,-25,2,1,'#21161b');rect(4,-25,1,1,'#251623');rect(-3,-22,8,4,'#271c20');rect(-2,-19,5,3,'#372626');rect(-6,-29,3,11,'#24202a');rect(-5,-31,8,4,'#33272a');rect(-4,-33,4,3,'#181923');
+if(npc||p.eq.투구!=null){rect(-6,-31,12,5,fur);rect(-6,-28,12,2,'#ffd080');rect(-3,-33,6,3,fur)}
+if(hero&&p.eq.무기!=null){g.translate(9,-11);g.rotate(swing>0?1.6-swing*9:.31);let metal=p.eq.무기>=6?'#ff8140':'#bbc6cc';rect(-1,-15,2,22,'#64341f');rect(0,-14,1,18,'#ca9054');rect(-4,-14,10,6,'#464653');rect(3,-16,5,10,metal);rect(6,-16,2,10,'#f6f4d6');rect(-3,-13,5,2,'#f4ba62')}
+}
+function enemy(a){
+let z=a.z,b=a.b;g.scale(a.f*(b?1.8:1),b?1.8:1);let col=a.flash>0?'#fff2cd':['#4b4757','#60b5ce','#a93820'][z],eye=z===1?'#ceffff':'#ffad47';
+if(!z){let k=a.walk?Math.round(Math.sin(clock*14)*2):0;for(let j of [-1,1]){rect(j*6-2+k*j,-6,3,7,'#171924');rect(j*4-2-k*j,-5,3,6,'#221f28')}
+rect(-13,-12,5,4,col);rect(-16,-14,4,3,col);rect(-10,-11,19,8,'#191923');rect(-8,-12,16,6,col);rect(3,-15,9,9,col);rect(3,-18,3,5,col);rect(9,-18,2,5,col);rect(9,-10,6,4,'#24222b');rect(8,-13,3,2,eye);rect(12,-7,1,2,'white')}
+else{if(z===1)g.translate(0,Math.sin(clock*4)*2-2);glow(0,-9,17,z===1?'#6ae8ff55':'#ff441155');rect(-6,-18,12,16,'#20202b');rect(-7,-17,14,5,col);for(let j of [-1,1]){rect(j*7-2,-15,4,9,col);rect(j*4-2,-6,4,6,col);rect(j*5-1,-24,3,7,eye);rect(j*7-1,-27,2,6,eye)}rect(-5,-22,10,9,col);rect(-4,-19,9,5,'#181925');rect(-2,-18,2,2,eye);rect(2,-18,2,2,eye);rect(-1,-12,3,5,eye)}}
+function draw(){
+X=Math.round(W/2-(p.x-p.y)*16);Y=Math.round(H*.54-(p.x+p.y)*8);rect(0,0,W,H,'#0c141e');
+for(let a of tiles){let [x,y]=pos(a);if(x>-18&&x<W+18&&y>-10&&y<H+10)ground(a,x,y)}
+if(goal){let [x,y]=pos(goal);oval(x,y,7,3,'#fcce77');oval(x,y,5,2,'#655843')}
+let list=[...props,...sites,...loot,...mobs.filter(a=>!a.dead),p].filter(a=>{let [x,y]=pos(a);return x>-40&&x<W+40&&y>-15&&y<H+65}).sort((a,b)=>a.x+a.y-b.x-b.y);
+for(let a of list){let [x,y]=pos(a);g.save();g.translate(x,y);oval(0,0,a.b?20:11,4,'#05081272');
+if(a.type){if(dist(a,p)<3||mobs.some(m=>!m.dead&&dist(a,m)<1.9))g.globalAlpha=.28;a.type==='tree'?tree(a):rock(0,0)}
+else if(a.i!=null){glow(0,-4,13,'#ffb83e99');rect(-3,-7,7,6,'#be7432');rect(-2,-7,5,2,'#ffdf77');label(0,-12,items[a.i][0])}
+else if(a===p){if(hit>0)glow(0,-12,25,'#ff2e2499');if(ring>0||swing>0){g.strokeStyle='#ffd58e';g.lineWidth=2;g.beginPath();g.ellipse(0,-7,ring>0?72:33,ring>0?36:15,0,ring>0?0:face>0?-1.2:2,ring>0?7:face>0?1.2:4.3);g.stroke()}human(a)}
+else if(a.m){label(0,a.m==='camp'?-35:-39,a.n+' · E');if(a.m==='camp')fire();else human(a)}
+else{let top=a.b?-55:a.z?-31:-22;if(a.b||a===target)label(0,top-5,a.n);rect(-11,top,22,3,'#1c1216');rect(-10,top+1,Math.ceil(20*a.hp/a.max),1,'#ff5940');enemy(a)}
+g.restore()}
+for(let a of fx){let [x,y]=pos(a);label(x,y-26-32*(.7-a.l),a.t,a.col)}
+let v=g.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,Math.max(W,H)*.59);v.addColorStop(0,'transparent');v.addColorStop(1,'#020712bc');rect(0,0,W,H,v);
+for(let j=0;j<80;j++){let z=zone(p.y);rect((hash(j,1)*W+clock*6)%W,(hash(j,2)*H+clock*(z===2?-16:12)+H*1000)%H,1,1,z===1?'#fff9':z===2?'#ff8134':'#edca715e')}}
+function hud(){
+let put=(id,s)=>{if($(id).innerHTML!==s)$(id).innerHTML=s},meter=(n,m,col)=>'<div class="meter"><div style="width:'+Math.ceil(100*n/m)+'%;background:'+col+'"></div></div>';
+put('status','<b>Lv.'+p.lv+'　Yithian01</b>　'+p.gold+' G<br>HP '+Math.ceil(p.hp)+' / '+maxHP()+meter(p.hp,maxHP(),'#cb4935')+'XP '+p.xp+' / '+need()+meter(p.xp,need(),'#e8ac50')+'물약 '+p.bag.filter(i=>i===8).length+'　스킬 점수 '+p.sp);
+put('zone',Math.hypot(p.x,p.y)<4.6?'잿불 야영지':zones[zone(p.y)]);
+put('quest','<b>◆ '+(p.boss?'재의 군주 처치 완료':p.kills<3?'첫 사냥　'+p.kills+' / 3':'재의 군주를 찾아서')+'</b><br>'+(p.boss?'누적 사냥 '+p.kills+' 마리':p.kills<3?'숲의 적을 클릭해 공격':'M 지도 · 불탄 황무지')+(!storeOK?'<br>저장 불가':''));
+put('q',skillCD>0?skillCD.toFixed(1):'회오리');
+put('hint',nearby()?'E · '+nearby().n:Math.hypot(p.x,p.y)<4.6?'바닥 클릭 이동　·　H 도움말':'')}
+let last=performance.now(),tick=0;function loop(now){let dt=Math.min(.06,(now-last)/1000);last=now;step(dt);draw();if(now>tick){hud();tick=now+100}requestAnimationFrame(loop)}requestAnimationFrame(loop)
+</script></html>
