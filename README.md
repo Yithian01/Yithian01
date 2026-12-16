@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./yithian/shop.gif" width="100%" alt="Yithian01의 잡화점 · 밝게 웃는 갈색 머리 상인과 잠든 고양이, 흔들리는 등불과 빛나는 수정">
+  <img src="./woodcutter.gif" width="100%" alt="어서오시게!">
 </p>
 
 
