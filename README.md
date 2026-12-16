@@ -1,4 +1,4 @@
-picture>
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="./yithian/type/about-dark.svg">
   <img src="./yithian/type/about-light.svg" alt="About Me" width="300">
 </picture>
