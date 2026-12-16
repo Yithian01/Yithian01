@@ -1,9 +1,4 @@
-<p align="center">
-  <img src="./yithian/woodcutter.gif" width="100%" alt="어서오시게!">
-</p>
-
-
-<picture>
+picture>
   <source media="(prefers-color-scheme: dark)" srcset="./yithian/type/about-dark.svg">
   <img src="./yithian/type/about-light.svg" alt="About Me" width="300">
 </picture>
