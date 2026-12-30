@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/C%2B%2B-00599C?style=flat&logo=cplusplus&logoColor=white" />
   <img src="https://img.shields.io/badge/C%23-512BD4?style=flat&logo=dotnet&logoColor=white" />
   <img src="https://img.shields.io/badge/Unreal_Engine-313131?style=flat&logo=unrealengine&logoColor=white" />
-  <img src="https://img.shields.io/badge/Blueprints-137CBD?style=flat&logo=unrealengine&logoColor=white" />
+  
 
   <br>
 
@@ -33,7 +33,7 @@
 
 <br>
 
-## 👋 About Me
+##  About Me
 
 Unreal Engine과 C++을 중심으로 게임을 개발하고 있습니다.
 
@@ -44,7 +44,7 @@ Unreal Engine과 C++을 중심으로 게임을 개발하고 있습니다.
 
 <br>
 
-## 🎮 Featured Projects
+##  Featured Projects
 
 | Project | Description |
 | :--- | :--- |
@@ -55,7 +55,7 @@ Unreal Engine과 C++을 중심으로 게임을 개발하고 있습니다.
 
 <br>
 
-## 🌱 Currently Exploring
+##  Currently Exploring
 
 - **Computer Graphics**
   - 정점이 화면의 픽셀로 표현되기까지의 렌더링 파이프라인
@@ -71,7 +71,7 @@ Unreal Engine과 C++을 중심으로 게임을 개발하고 있습니다.
 
 <br>
 
-## 📊 GitHub Stats
+##  GitHub Stats
 
 <div align="center">
 
